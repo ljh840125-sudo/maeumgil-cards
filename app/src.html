@@ -509,7 +509,10 @@ const BLOGS = {
   ljh840125: { footer: HEALTH_BIO, endImgs: ["lab/LAB_end_01_book_2026.jpg", "lab/LAB_end_02_author_profile.jpg"], defCat: "body" }
 };
 const currentBlog = () => document.querySelector('input[name=blog]:checked')?.value || "ljh840125";
-const footerOf = r => (r.blog && BLOGS[r.blog]) ? BLOGS[r.blog].footer : (FOOTERS[r.cat] || PSY_BIO);
+/* witch0125 맛집 글은 무거운 상담 문단 대신 가벼운 마무리 */
+const WITCH_FOOD_FOOTER = "분위기 전환하기 좋았어요.\n가끔은 이렇게 나를 위한 자리를 만들어 주세요.\n\n" + PSY_BIO;
+const footerOf = r => (r.blog === "witch0125" && r.cat === "food") ? WITCH_FOOD_FOOTER
+  : (r.blog && BLOGS[r.blog]) ? BLOGS[r.blog].footer : (FOOTERS[r.cat] || PSY_BIO);
 let endImgs = {};   // 경로 → {blob, url, data}
 async function loadEndImgs(){
   for (const b of Object.values(BLOGS)) for (const pth of b.endImgs){
@@ -596,7 +599,7 @@ ${FOOD_COMMON}`,
 - 담을 것: 조명·음악·좌석 간격·소음 같은 분위기, 혼자 앉기 좋은 자리 또는 둘이 마주 앉기 좋은 자리, 대표 술·안주, 머물기 좋은 시간대 (사진과 테마에 있는 만큼만).
 - 인기검색어: "지역명+혼술", "지역명+분위기 좋은 술집", "지역명+데이트", "지역명+조용한 바", "지역명+와인바" 중 글에 맞는 2~3개.
 - 해시태그: 혼술·데이트·분위기술집·와인바·조용한술집·지역명 위주.
-- 마무리: 혼자 또는 둘이 보내는 시간을 다정하게 응원하는 한두 문장.
+- 마무리: 본문 끝은 공간 이야기로 담백하게 끝내기. "분위기 전환하기 좋았어요" 같은 마무리 문장은 프로그램이 자동으로 붙이니 쓰지 말 것.
 - mood는 "pastel".
 ${FOOD_COMMON}`
 };
