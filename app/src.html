@@ -202,6 +202,25 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-vis
 .hdel{flex:none;font:500 .74rem var(--body);padding:3px 9px;border-radius:999px;border:1px solid var(--line);background:var(--paper);color:var(--muted);cursor:pointer}
 .hdel.arm{border-color:var(--warn);color:var(--warn)}
 .pill.blog{background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+.revise textarea{width:100%;min-height:84px}
+.revchips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.revchips button{font:500 .8rem var(--body);padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.revchips button:hover{border-color:var(--accent)}
+.selnote{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;background:var(--accent-soft);border-radius:8px;padding:8px 10px;margin-bottom:8px;font-size:.85rem}
+.selnote b{font-weight:600}
+.revbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.revbtns .btn{width:auto;flex:1 1 180px}
+.addphoto{margin-top:8px}
+.addphoto .pick{min-height:42px;font-size:.86rem;border-style:dashed}
+.chip.kw.ok{background:var(--accent-soft)}
+.chip.kw.off{border-color:var(--warn);color:var(--warn);background:var(--warn-soft)}
+.seoscore{font:600 .78rem var(--body);text-transform:none;letter-spacing:0;padding:2px 9px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+.seoscore.low{background:var(--warn-soft);color:var(--warn)}
+.seolist{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:4px;font-size:.88rem}
+.seolist li{display:flex;gap:8px;align-items:baseline}
+.seolist .m{flex:none;font-weight:700;width:1.1em;text-align:center}
+.seolist .ok .m{color:var(--accent)}.seolist .no .m{color:var(--warn)}
+.seolist small{color:var(--muted)}
 .ai-cover{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
 </style>
 
@@ -386,10 +405,40 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-vis
         <div class="chips" id="keywords"></div>
       </div>
 
+      <div class="block seo" id="seoBlock">
+        <h2>네이버 SEO 점검 <span class="seoscore" id="seoScore"></span></h2>
+        <ul class="seolist" id="seoList"></ul>
+        <button type="button" class="btn ghost" id="seoFix" hidden>부족한 것 자동으로 고치기</button>
+      </div>
+
       <div class="block">
         <h2>본문 <button class="btn ghost" id="copyBody">본문 복사</button></h2>
         <div class="post" id="post"></div>
         <p class="note" id="mapNote" hidden></p>
+        <div class="addphoto">
+          <div class="pick"><span>+ 사진 추가 (본문 끝에 들어가요, ↑로 옮기기)</span><input type="file" id="addPhoto" accept="image/*" multiple aria-label="본문에 사진 추가"></div>
+        </div>
+        <input type="file" id="slotFile" accept="image/*" hidden>
+      </div>
+
+      <div class="block revise" id="reviseBox">
+        <h2>고쳐 쓰기</h2>
+        <div class="revchips" id="revChips">
+          <button type="button">인트로를 더 강하게</button>
+          <button type="button">더 친근하게</button>
+          <button type="button">더 짧게</button>
+          <button type="button">더 자세하게</button>
+          <button type="button">키워드를 더 자연스럽게 넣기</button>
+          <button type="button">제목 후보 다시</button>
+        </div>
+        <div class="selnote" id="selNote" hidden><span>고칠 부분: “<b id="selText"></b>”</span><button type="button" class="linkbtn" id="selClear">빼기</button></div>
+        <textarea id="revReq" rows="3" placeholder="예) 두 번째 소제목을 산책 이야기로 바꿔줘 / 마지막 문단을 더 따뜻하게 / 사진2 설명을 더 자세히"></textarea>
+        <div class="revbtns">
+          <button type="button" class="btn" id="revGo">이대로 고쳐 쓰기</button>
+          <button type="button" class="btn ghost" id="revUndo" hidden>되돌리기</button>
+        </div>
+        <div class="status" id="revStatus" role="status"></div>
+        <p class="note" style="margin:6px 0 0">본문에서 고치고 싶은 문장을 드래그해 선택하면 그 부분만 고쳐요. 사진은 본문의 각 사진 아래 버튼으로 바꾸기·빼기·위아래로 옮기기를 할 수 있어요.</p>
       </div>
 
       <div class="block" id="coverBlock">
@@ -662,7 +711,14 @@ ${topBlock()}${catRules}
 [공통 규칙]
 - 말투: 편안한 존댓말, 전문지식은 쉽게. 뻔한 말 대신 공감되면서 끌리는 후킹 문장.
 - 구성: 후킹 → 공감 → 이야기/정보 → 해결방안 → 행동 유도.
-- 네이버 SEO: 인기검색어 2~3개를 제목과 본문 앞부분·중간·끝에 자연스럽게 반복(각 3~5회). 소제목은 한 줄로 "▶ 소제목" 형식.
+- 네이버 SEO (꼭 지킬 것):
+  · 첫 번째 인기검색어가 메인 키워드. 제목은 15~30자, 메인 키워드를 제목 맨 앞쪽(앞 15자 안)에.
+  · 메인 키워드는 본문에 3~6회: 첫 문단(처음 3줄 안)·중간 소제목·마지막 문단에 반드시 한 번씩, 나머지는 자연스럽게.
+  · 나머지 인기검색어는 각각 본문에 2~4회. 억지 반복·나열 금지(같은 문장에 키워드 2번 이상 넣지 않기).
+  · 소제목은 한 줄로 "▶ 소제목" 형식, 3~5개, 그중 1개 이상에 메인 키워드나 인기검색어를 넣기.
+  · 한 문단은 6줄 이하로 짧게. 같은 문장·표현 반복 금지.
+  · "무조건", "100%", "최고", "완치", "확실히 보장" 같은 과장·단정 표현 금지.
+  · 해시태그 맨 앞은 메인 키워드(띄어쓰기 없이), 그다음 인기검색어·연관어 순으로 12~15개.
 - 가독성: 한 문장마다 줄바꿈(\\n), 2~4문장마다 빈 줄(\\n\\n)로 문단 구분. 마크다운(#, **, -)은 쓰지 말 것.
 - 본문 길이: 공백 포함 ${lenRange()[0].toLocaleString()}~${lenRange()[1].toLocaleString()}자(작가 소개 제외). 이 범위를 꼭 지킬 것.
 - 소제목: ${$("optSub").value==="auto" ? "내용에 맞게 3~5개" : $("optSub").value + "개"}.
@@ -823,7 +879,7 @@ function tagLine(){ return result.hashtags.map(t=>"#"+String(t).replace(/^#/,"")
 
 function slotHtml(n){
   const s = slots[n-1];
-  if (!s) return `<span class="ph">[사진${n}]</span>`;
+  if (!s) return `<span class="ownbox"><span class="ph">[사진${n}]</span><span class="slotbtns"><button type="button" data-swap="${n}">사진 넣기</button><button type="button" data-up="${n}">↑ 위로</button><button type="button" data-down="${n}">↓ 아래로</button><button type="button" data-rm="${n}">빼기</button></span></span>`;
   const idea = s.idea ? esc(String(s.idea.desc||"")) : "";
   if (s.kind === "loading") return `<span class="ownbox"><span class="ph sug">[사진${n}] 사진 찾는 중…</span><small>${idea}</small></span>`;
   if (!s.url){
@@ -839,7 +895,8 @@ function slotHtml(n){
     MODE.cfg.pexels && s.kind==="ai" && s.idea?.query ? `<button type="button" data-find="${n}">무료 사진으로</button>` : "",
     MODE.cfg.openai ? `<button type="button" data-ai="${n}">${s.kind==="ai" ? "다시 그리기" : "AI 그림으로"}</button>` : ""
   ].join("") : "";
-  return `<span class="pic"><img src="${s.url}" alt="사진 ${n}" onerror="this.remove()"><span class="ph">[사진${n} · ${label}]</span>${s.credit ? `<span class="credit">${esc(s.credit)}</span>` : ""}${btns ? `<span class="slotbtns">${btns}</span>` : ""}</span>`;
+  const edit = `<button type="button" data-swap="${n}">사진 바꾸기</button><button type="button" data-up="${n}">↑ 위로</button><button type="button" data-down="${n}">↓ 아래로</button><button type="button" data-rm="${n}">빼기</button>`;
+  return `<span class="pic"><img src="${s.url}" alt="사진 ${n}" onerror="this.remove()"><span class="ph">[사진${n} · ${label}]</span>${s.credit ? `<span class="credit">${esc(s.credit)}</span>` : ""}<span class="slotbtns">${btns}${edit}</span></span>`;
 }
 
 function render(isExample){
@@ -862,8 +919,16 @@ function render(isExample){
     li.onkeydown=e=>{if(e.target===li && (e.key==="Enter"||e.key===" ")){e.preventDefault();pick();}};
     ul.append(li);
   });
-  $("keywords").innerHTML = result.keywords.map(k=>`<span class="chip kw">${esc(k)}</span>`).join("");
+  const plainBody = result.body.replace(/\[(사진|링크)\s?\d+\]|\[지도\]/g, "");
+  const kwCount = k => { const a = plainBody.split(k).length - 1; const ns = k.replace(/\s+/g, ""); return ns !== k ? a + plainBody.split(ns).length - 1 : a; };
+  const tTitle = result.titles[pickedTitle] || "";
+  $("keywords").innerHTML = result.keywords.map(k=>{
+    const c = kwCount(k), inT = tTitle.includes(k) || tTitle.includes(k.replace(/\s+/g, ""));
+    const ok = isExample || (c >= 3 && c <= 6);
+    return `<span class="chip kw ${isExample ? "" : ok ? "ok" : "off"}" title="본문 ${c}회 · 제목에 ${inT ? "있음" : "없음"}">${esc(k)} · 본문 ${c}회${inT ? " · 제목✓" : ""}</span>`;
+  }).join("") + (isExample ? "" : `<small class="note" style="margin:4px 0 0;width:100%">네이버 SEO 목표: 본문 3~6회, 제목 앞쪽에 1회. 너무 많으면 오히려 불리해요.</small>`);
   $("tags").innerHTML = result.hashtags.map(k=>`<span class="chip">#${esc(String(k).replace(/^#/,""))}</span>`).join("");
+  try{ seoCheck(); }catch{}
   const bodyHtml = esc(result.body.trim())
     .replace(/\[사진\s?(\d+)\]/g,(m,n)=>slotHtml(Number(n)))
     .replace(/\[링크\s?(\d+)\]/g,(m,n)=>{ const l=(result.links||[])[n-1]; return l ? `<span class="ph">링크 · ${esc(l.url)}</span>` : m; })
@@ -897,6 +962,178 @@ $("post").addEventListener("click", async e=>{
     render(false); renderCovers();
   }catch(err){ b.textContent = err?.message ? String(err.message).slice(0,40) : "실패 · 다시 눌러 주세요"; b.disabled=false; setTimeout(()=>{ b.textContent=old; }, 2500); }
 });
+
+/* ---------- 네이버 SEO 점검 ---------- */
+const HYPE = ["무조건", "100%", "최고의", "완치", "확실히 보장", "부작용 없", "누구나 효과"];
+let seoFails = [];
+function seoCheck(){
+  const isEx = result === EXAMPLE;
+  const title = result.titles[pickedTitle] || "", main = (result.keywords[0] || "").trim(), subs = result.keywords.slice(1);
+  const ns = t => t.replace(/\s+/g, "");
+  const body = result.body.replace(/\[(사진|링크)\s?\d+\]|\[지도\]/g, "");
+  const cnt = k => !k ? 0 : (body.split(k).length - 1) + (ns(k) !== k ? body.split(ns(k)).length - 1 : 0);
+  const has = (t, k) => !!k && (t.includes(k) || ns(t).includes(ns(k)));
+  const lines = body.split("\n").map(l=>l.trim()).filter(Boolean);
+  const heads = lines.filter(l=>/^▶/.test(l));
+  const paras = body.split(/\n{2,}/).map(p=>p.trim()).filter(Boolean);
+  const chars = body.replace(/\n+/g, "\n").trim().length;
+  const [lo, hi] = result.len || [1600, 1800];
+  const photos = (result.body.match(/\[사진\s?\d+\]/g) || []).length + endList(result).length;
+  const tags = result.hashtags.map(t=>ns(String(t).replace(/^#/, "")));
+  const hype = HYPE.filter(w=>result.body.includes(w) || title.includes(w));
+  const mc = cnt(main);
+  const checks = [
+    { ok: has(title.slice(0, 16), main), t: "제목 앞쪽에 메인 키워드", d: main ? `'${main}'` : "메인 키워드 없음", fix: `제목 후보 3개 모두 메인 키워드 '${main}'를 맨 앞쪽(앞 15자 안)에 넣어 다시 써 줘.` },
+    { ok: title.length >= 15 && title.length <= 32, t: "제목 길이 15~30자", d: `지금 ${title.length}자`, fix: "제목 후보를 15~30자로 맞춰 줘." },
+    { ok: mc >= 3 && mc <= 6, t: "메인 키워드 본문 3~6회", d: `지금 ${mc}회`, fix: `메인 키워드 '${main}'가 본문에 3~6회 나오게 자연스럽게 조정해 줘 (지금 ${mc}회).` },
+    { ok: subs.every(k=>{ const c = cnt(k); return c >= 2 && c <= 5; }), t: "다른 인기검색어 각 2~4회", d: subs.map(k=>`${k} ${cnt(k)}회`).join(", ") || "없음", fix: `인기검색어 ${subs.join(", ")}가 각각 본문에 2~4회 자연스럽게 나오게 해 줘.` },
+    { ok: has(lines.slice(0, 4).join(" "), main), t: "첫 문단에 메인 키워드", d: "처음 3~4줄 안", fix: `첫 문단(처음 3줄 안)에 메인 키워드 '${main}'를 자연스럽게 넣어 줘.` },
+    { ok: has(paras.slice(-2).join(" "), main), t: "마지막 문단에 메인 키워드", d: "글 끝부분", fix: `마지막 문단에 메인 키워드 '${main}'를 자연스럽게 한 번 넣어 줘.` },
+    { ok: heads.length >= 3 && heads.length <= 6, t: "소제목 3~5개", d: `지금 ${heads.length}개`, fix: "소제목(▶)을 3~5개로 맞춰 줘." },
+    { ok: heads.some(h=>result.keywords.some(k=>has(h, k))), t: "소제목에 키워드", d: "1개 이상", fix: "소제목 중 1~2개에 인기검색어를 자연스럽게 넣어 줘." },
+    { ok: chars >= lo - 50 && chars <= hi + 150, t: `본문 길이 ${lo.toLocaleString()}~${hi.toLocaleString()}자`, d: `지금 ${chars.toLocaleString()}자`, fix: `본문 길이를 ${lo}~${hi}자로 맞춰 줘 (지금 ${chars}자).` },
+    { ok: photos >= 4, t: "사진 4장 이상", d: `지금 ${photos}장`, fix: null },
+    { ok: tags.length >= 10 && !!main && tags[0] === ns(main), t: "해시태그 10개 이상, 첫 태그가 메인 키워드", d: `${tags.length}개`, fix: `해시태그를 12~15개로, 맨 앞은 '${ns(main)}'로 다시 정리해 줘.` },
+    { ok: paras.every(p=>p.split("\n").length <= 7), t: "문단마다 6줄 이하", d: "읽기 편하게", fix: "7줄 넘는 문단을 둘로 나눠 줘." },
+    { ok: !hype.length, t: "과장 표현 없음", d: hype.length ? hype.join(", ") : "깨끗함", fix: `과장·단정 표현(${hype.join(", ")})을 사실에 맞는 표현으로 바꿔 줘.` }
+  ];
+  const pass = checks.filter(c=>c.ok).length;
+  seoFails = checks.filter(c=>!c.ok && c.fix).map(c=>c.fix);
+  $("seoScore").textContent = isEx ? "예시" : `${pass}/${checks.length}`;
+  $("seoScore").className = "seoscore" + (!isEx && pass < checks.length - 2 ? " low" : "");
+  $("seoList").innerHTML = checks.map(c=>`<li class="${c.ok ? "ok" : "no"}"><span class="m">${c.ok ? "✓" : "!"}</span><span>${esc(c.t)} <small>· ${esc(c.d)}</small>${!c.ok && !c.fix ? ' <small>(사진 추가는 본문 아래 "+ 사진 추가")</small>' : ""}</span></li>`).join("");
+  $("seoFix").hidden = isEx || !seoFails.length;
+}
+$("seoFix").onclick = ()=>{
+  $("revReq").value = "네이버 SEO 점검에서 부족한 것만 고쳐 줘:\n- " + seoFails.join("\n- ");
+  lastSel = ""; $("selNote").hidden = true;
+  $("revGo").click();
+  $("reviseBox").scrollIntoView({ behavior:"smooth", block:"center" });
+};
+
+/* ---------- 사진 손보기: 바꾸기·빼기·옮기기·추가 ---------- */
+let swapTarget = 0;
+function afterEdit(){ render(result === EXAMPLE); renderCovers(); if (result.histId) saveHist(result); else store.set("lab-last", result); }
+function moveMarker(n, dir){
+  const mk = `[사진${n}]`;
+  let paras = result.body.split(/\n{2,}/);
+  let i = paras.findIndex(p=>p.split("\n").some(l=>l.trim().replace(/\[사진\s?(\d+)\]/, "[사진$1]") === mk));
+  if (i < 0) return;
+  if (paras[i].trim() !== mk){   // 문단 안에 섞여 있으면 따로 떼어 낸 뒤 옮기기
+    paras[i] = paras[i].split("\n").filter(l=>l.trim() !== mk).join("\n");
+    paras.splice(dir < 0 ? i : i + 1, 0, mk); i = dir < 0 ? i : i + 1;
+  }
+  const j = i + dir; if (j < 0 || j >= paras.length) return;
+  [paras[i], paras[j]] = [paras[j], paras[i]];
+  result.body = paras.filter(p=>p.trim()).join("\n\n");
+}
+$("post").addEventListener("click", async e=>{
+  const b = e.target.closest("button[data-swap],button[data-rm],button[data-up],button[data-down]"); if (!b || !result) return;
+  e.stopPropagation();
+  if (b.dataset.swap){ swapTarget = Number(b.dataset.swap); $("slotFile").click(); return; }
+  if (b.dataset.rm){
+    const n = Number(b.dataset.rm);
+    if (!b.classList.contains("arm")){ b.classList.add("arm"); b.textContent = "한 번 더 누르면 빼기"; setTimeout(()=>{ b.classList.remove("arm"); b.textContent = "빼기"; }, 3000); return; }
+    result.body = result.body.split("\n").filter(l=>l.trim().replace(/\[사진\s?(\d+)\]/, "[사진$1]") !== `[사진${n}]`).join("\n").replace(/\n{3,}/g, "\n\n");
+    afterEdit(); return;
+  }
+  moveMarker(Number(b.dataset.up || b.dataset.down), b.dataset.up ? -1 : 1); afterEdit();
+});
+$("slotFile").addEventListener("change", async e=>{
+  const f = e.target.files[0]; e.target.value = ""; if (!f || !swapTarget) return;
+  const blob = await toJpeg(f); if (!blob){ $("revStatus").textContent = "이 사진은 열 수 없어요."; return; }
+  slots[swapTarget-1] = { kind:"mine", blob, url: URL.createObjectURL(blob), data: await fileToDataURL(blob) };
+  result.userPhotos = Math.max(result.userPhotos || 0, swapTarget);
+  afterEdit();
+});
+$("addPhoto").addEventListener("change", async e=>{
+  const files = [...e.target.files].filter(isImg); e.target.value = ""; if (!result || !files.length) return;
+  const used = [...result.body.matchAll(/\[사진\s?(\d+)\]/g)].map(m=>Number(m[1]));
+  let n = Math.max(0, slots.length, ...used);
+  for (const f of files){
+    const blob = await toJpeg(f); if (!blob) continue;
+    n++; slots[n-1] = { kind:"mine", blob, url: URL.createObjectURL(blob), data: await fileToDataURL(blob) };
+    result.body = result.body.trim() + `\n\n[사진${n}]`;
+  }
+  result.userPhotos = Math.max(result.userPhotos || 0, n);
+  afterEdit();
+  $("revStatus").textContent = "사진을 본문 끝에 넣었어요. 사진 아래 ↑ 버튼으로 원하는 자리로 옮기세요.";
+});
+
+/* ---------- 고쳐 쓰기 ---------- */
+let lastSel = "", undoStack = [];
+document.addEventListener("selectionchange", ()=>{
+  const sel = getSelection(); if (!sel || !sel.rangeCount) return;
+  const t = String(sel).trim();
+  if (t.length > 1 && $("post").contains(sel.anchorNode)){ lastSel = t.slice(0, 600); $("selText").textContent = lastSel.length > 80 ? lastSel.slice(0, 80) + "…" : lastSel; $("selNote").hidden = false; }
+});
+$("selClear").onclick = ()=>{ lastSel = ""; $("selNote").hidden = true; };
+$("revChips").addEventListener("click", e=>{
+  const b = e.target.closest("button"); if (!b) return;
+  const v = $("revReq").value.trim();
+  $("revReq").value = v ? v + "\n" + b.textContent : b.textContent;
+});
+async function askJSON(prompt, onTick){
+  if (MODE.claude) return await sample.json(prompt, { cache:false });
+  if (MODE.server && MODE.cfg.anthropic) return parseLoose(await api.job("write", { prompt }, onTick));
+  throw { message: "고쳐 쓰기는 Claude 공방(또는 유료 키를 넣은 넷리파이 앱)에서 돼요." };
+}
+$("revGo").onclick = async ()=>{
+  if (!result || result === EXAMPLE){ $("revStatus").textContent = "먼저 원고를 써 주세요."; return; }
+  const req = $("revReq").value.trim();
+  if (!req && !lastSel){ $("revStatus").textContent = "무엇을 고칠지 적어 주세요."; $("revReq").focus(); return; }
+  const cat = result.cat === "kpa" ? "mind" : result.cat;
+  const rules = (cat === "food" && FOOD_RULES[result.blog || currentBlog()]) || CAT_RULES[cat] || "";
+  const [lo, hi] = result.len || [1600, 1800];
+  const prompt = `너는 네이버 블로그 원고 작가 '이지혜 작가'의 편집 파트너야. 아래 원고를 작가의 수정 요청대로 고쳐 줘.
+
+[수정 요청]
+${req || "선택한 부분을 더 자연스럽고 매력적으로 다듬어 줘."}
+${lastSel ? `\n[고칠 부분 — 작가가 본문에서 선택한 문장]\n${lastSel}\n이 부분을 중심으로 고치고, 나머지는 꼭 필요할 때만 손댈 것.\n` : ""}
+[지금 원고]
+제목 후보: ${result.titles.map((t,i)=>`${i+1}) ${t}`).join(" / ")}
+인기검색어: ${result.keywords.join(", ")}
+본문:
+${result.body}
+해시태그: ${result.hashtags.join(" ")}
+
+[지켜야 할 것]
+- 요청한 부분만 고치고, 나머지 문장과 구성은 최대한 그대로 둘 것.
+- [사진1] 같은 사진 표시와 [지도], [링크1] 표시는 지우거나 번호를 바꾸지 말 것. 요청이 사진 위치 이동이면 그 표시만 옮길 것.
+- 본문 길이는 공백 포함 ${lo.toLocaleString()}~${hi.toLocaleString()}자를 지킬 것(요청이 '짧게'나 '자세하게'면 그 방향으로 조정하되 크게 벗어나지 않기).
+- 네이버 SEO: 인기검색어 각각을 본문에 3~6회, 제목 앞쪽에 자연스럽게. 억지 반복 금지.
+- 한 문장마다 줄바꿈, 2~4문장마다 빈 줄, 소제목은 "▶ 소제목". 마크다운 금지. 작가 소개는 쓰지 말 것(자동으로 붙음).
+- 확인되지 않은 수치·성과 표현 금지.
+- 카테고리 규칙:
+${rules}
+
+[출력] 다른 말 없이 JSON 하나만:
+{"titles":["제목1","제목2","제목3"],"keywords":["인기검색어"],"body":"고친 본문 전체","hashtags":["태그"],"changed":"무엇을 고쳤는지 한 줄"}`;
+  const btn = $("revGo"); btn.disabled = true; btn.textContent = "고치는 중…";
+  $("revStatus").textContent = "요청대로 고치고 있어요. 30초~1분 걸려요.";
+  try{
+    const d = await askJSON(prompt, i=>{ $("revStatus").textContent = `고치는 중… ${Math.round((i+2)*3)}초`; });
+    if (!d || typeof d.body !== "string") throw { code:"invalid_json" };
+    undoStack.push(JSON.stringify({ titles: result.titles, keywords: result.keywords, body: result.body, hashtags: result.hashtags, pickedTitle }));
+    const keep = new Set(slots.map((s,i)=>s ? i+1 : 0).filter(Boolean));
+    result.titles = (Array.isArray(d.titles) && d.titles.length ? d.titles : result.titles).slice(0,3).map(String);
+    result.keywords = (Array.isArray(d.keywords) && d.keywords.length ? d.keywords : result.keywords).slice(0,3).map(String);
+    result.hashtags = (Array.isArray(d.hashtags) && d.hashtags.length ? d.hashtags : result.hashtags).slice(0,15).map(String);
+    result.body = ensurePhotos(String(d.body), result.userPhotos || 0, keep);
+    pickedTitle = Math.min(pickedTitle, result.titles.length - 1);
+    afterEdit();
+    $("revStatus").textContent = "고쳤어요" + (d.changed ? `: ${d.changed}` : ".") + " 마음에 안 들면 '되돌리기'를 누르세요.";
+    $("revUndo").hidden = false; $("revReq").value = ""; lastSel = ""; $("selNote").hidden = true;
+  }catch(err){
+    $("revStatus").textContent = ERR[err?.code] || err?.message || "고치지 못했어요. 다시 눌러 주세요.";
+  }
+  btn.disabled = false; btn.textContent = "이대로 고쳐 쓰기";
+};
+$("revUndo").onclick = ()=>{
+  const prev = undoStack.pop(); if (!prev) return;
+  const p = JSON.parse(prev); Object.assign(result, { titles:p.titles, keywords:p.keywords, body:p.body, hashtags:p.hashtags }); pickedTitle = p.pickedTitle;
+  afterEdit(); $("revUndo").hidden = !undoStack.length; $("revStatus").textContent = "이전 원고로 되돌렸어요.";
+};
 
 /* ---------- 복사 ---------- */
 function textToHtml(text){
