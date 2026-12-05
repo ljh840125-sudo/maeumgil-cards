@@ -5,10 +5,11 @@ export const handler = async (event) => {
   const a = authorized(event); if (!a.ok) return a.res;
   if (!hasSearch()) return json(400, { error: "넷리파이 환경변수에 네이버 개발자센터 키(NAVER_CLIENT_ID, NAVER_CLIENT_SECRET)를 넣어 주세요." });
   const q = (event.queryStringParameters?.q || "").trim().slice(0, 60);
+  const n = Math.min(6, Math.max(1, Number(event.queryStringParameters?.n || 3)));
   if (!q) return json(400, { error: "키워드를 넣어 주세요." });
   try {
     const [res, tr] = await Promise.all([blogSearch(q, 10), trend(q).catch(() => null)]);
-    const naver = res.items.filter((it) => /blog\.naver\.com/.test(it.link)).slice(0, 3);
+    const naver = res.items.filter((it) => /blog\.naver\.com/.test(it.link)).slice(0, n);
     const posts = await pool(naver, 3, async (it) => {
       const p = await readPost(it.link);
       return { ...it, ...(p ? { chars: p.chars, images: p.images, subheads: p.subheads, videos: p.videos, maps: p.maps, excerpt: p.text.slice(0, 1500) } : { unread: true }) };
